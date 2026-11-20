@@ -17,6 +17,6 @@ public class PanelController {
         model.addAttribute("statusCounts", reportService.getStatusCounts());
         model.addAttribute("totalTickets", reportService.getTotalTickets());
         model.addAttribute("averageRating", reportService.getAverageRating());
-        return "reports";        
+        return "reports";
     }
 }

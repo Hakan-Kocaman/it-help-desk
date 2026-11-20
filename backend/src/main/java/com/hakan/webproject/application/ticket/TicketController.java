@@ -29,6 +29,16 @@ public class TicketController {
     public void DeleteTicket(@PathVariable Integer ticketNumber){
 
     }
+    @PostMapping("/{ticketNumber}/message")
+    public void PostMessage(@PathVariable Integer ticketNumber){
+
+    }
+    @PostMapping("/{ticketNumber}/rate")
+    public void RateTicket(@PathVariable Integer ticketNumber){
+
+    }
+
+    // Admin
     @PatchMapping("/{ticketNumber}/assign")
     public void AssignTicket(@PathVariable Integer ticketNumber){
 
@@ -39,14 +49,6 @@ public class TicketController {
     }
     @GetMapping("/{ticketNumber}/history")
     public void GetTicketHistory(@PathVariable Integer ticketNumber){
-
-    }
-    @PostMapping("/{ticketNumber}/message")
-    public void PostMessage(@PathVariable Integer ticketNumber){
-
-    }
-    @PostMapping("/{ticketNumber}/rate")
-    public void RateTicket(@PathVariable Integer ticketNumber){
 
     }
 

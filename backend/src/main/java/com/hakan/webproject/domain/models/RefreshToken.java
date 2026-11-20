@@ -5,7 +5,9 @@ import com.hakan.webproject.domain.basemodels.BaseModel;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
@@ -27,8 +29,11 @@ public class RefreshToken extends AccountOwned {
     protected RefreshToken() { }
 
     public RefreshToken(Account account, String token, Instant expiresAt) {
-        this.setAccount(account);
+        super(account);
         this.token = token;
         this.expiresAt = expiresAt;
+    }
+    public boolean isExpired() {
+        return Instant.now().isAfter(expiresAt);
     }
 }

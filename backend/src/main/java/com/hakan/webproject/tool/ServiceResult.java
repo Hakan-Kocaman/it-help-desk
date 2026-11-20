@@ -1,7 +1,12 @@
 package com.hakan.webproject.tool;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.http.ResponseEntity;
 
+
+@Getter
+@Setter
 public class ServiceResult<T> {
 
     private boolean success;
@@ -19,24 +24,8 @@ public class ServiceResult<T> {
         this.statusCode = statusCode;
     }
 
-    public static <T> ServiceResult<T> ok() {
-        return ok(null, null, 200);
-    }
-
-    public static <T> ServiceResult<T> ok(T data) {
-        return ok(data, null, 200);
-    }
-
-    public static <T> ServiceResult<T> ok(T data, String message) {
-        return ok(data, message, 200);
-    }
-
-    public static <T> ServiceResult<T> ok(T data, String message, int statusCode) {
-        return new ServiceResult<>(true, message, data, statusCode);
-    }
-
-    public static <T> ServiceResult<T> fail(String message) {
-        return fail(message, 400);
+    public static <T> ServiceResult<T> ok(T data, int statusCode) {
+        return new ServiceResult<>(true, null, data, statusCode);
     }
 
     public static <T> ServiceResult<T> fail(String message, int statusCode) {
@@ -50,39 +39,4 @@ public class ServiceResult<T> {
         return ResponseEntity.status(result.getStatusCode()).body(body);
     }
 
-    public ResponseEntity<Object> toResponseEntity() {
-        return toResponseEntity(this);
-    }
-
-    public boolean isSuccess() {
-        return success;
-    }
-
-    public void setSuccess(boolean success) {
-        this.success = success;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public T getData() {
-        return data;
-    }
-
-    public void setData(T data) {
-        this.data = data;
-    }
-
-    public int getStatusCode() {
-        return statusCode;
-    }
-
-    public void setStatusCode(int statusCode) {
-        this.statusCode = statusCode;
-    }
 }

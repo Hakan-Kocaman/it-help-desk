@@ -35,10 +35,6 @@ public class Ticket extends BaseModel {
     @Column(nullable = false, length = 20)
     private TicketPriorities priority = TicketPriorities.Low;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "categoryId", nullable = false)
-    private TicketCategory category;
-
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("createdAt ASC")
     private List<TicketStatusHistory> statusHistory = new ArrayList<>();
@@ -65,13 +61,12 @@ public class Ticket extends BaseModel {
 
     public Ticket() {
     }
-    public Ticket(Integer number, String title, String description, TicketStatuses status, TicketPriorities priority, TicketCategory category, List<TicketStatusHistory> statusHistory, Account createdBy, Account assignedTo, Instant updatedAt, Instant resolvedAt, List<TicketMessage> messages, SatisfactionRating rating) {
+    public Ticket(Integer number, String title, String description, TicketStatuses status, TicketPriorities priority,List<TicketStatusHistory> statusHistory, Account createdBy, Account assignedTo, Instant updatedAt, Instant resolvedAt, List<TicketMessage> messages, SatisfactionRating rating) {
         this.number = number;
         this.title = title;
         this.description = description;
         this.status = status;
         this.priority = priority;
-        this.category = category;
         this.statusHistory = statusHistory;
         this.createdBy = createdBy;
         this.assignedTo = assignedTo;
