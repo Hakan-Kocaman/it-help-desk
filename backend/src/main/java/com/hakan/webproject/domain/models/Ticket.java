@@ -11,6 +11,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Setter
 @Getter
@@ -59,7 +60,11 @@ public class Ticket extends BaseModel {
     @OneToOne(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     private SatisfactionRating rating;
 
-    public Ticket() {
+    public Ticket(Integer number, String title, String description, Account createdBy) {
+        this.number = number;
+        this.title = title;
+        this.description = description;
+        this.createdBy = createdBy;
     }
     public Ticket(Integer number, String title, String description, TicketStatuses status, TicketPriorities priority,List<TicketStatusHistory> statusHistory, Account createdBy, Account assignedTo, Instant updatedAt, Instant resolvedAt, List<TicketMessage> messages, SatisfactionRating rating) {
         this.number = number;
@@ -75,4 +80,5 @@ public class Ticket extends BaseModel {
         this.messages = messages;
         this.rating = rating;
     }
+
 }
