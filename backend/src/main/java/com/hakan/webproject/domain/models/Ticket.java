@@ -1,0 +1,79 @@
+package com.hakan.webproject.domain.models;
+
+import com.hakan.webproject.domain.basemodels.BaseModel;
+import com.hakan.webproject.domain.enums.TicketPriorities;
+import com.hakan.webproject.domain.enums.TicketStatuses;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+@Setter
+@Getter
+@Entity
+@Table(name = "Tickets")
+public class Ticket extends BaseModel {
+
+    @Column(nullable = false, length = 100)
+    private String title;
+
+    @Column(nullable = false, columnDefinition = "TEXT")
+    private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private TicketStatuses status = TicketStatuses.Open;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private TicketPriorities priority = TicketPriorities.Low;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "categoryId", nullable = false)
+    private TicketCategory category;
+
+    @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdAt ASC")
+    private List<TicketStatusHistory> statusHistory = new ArrayList<>();
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "createdById", nullable = false)
+    private Account createdBy;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assignedToId")
+    private Account assignedTo;
+
+    @UpdateTimestamp
+    private Instant updatedAt;
+
+    private Instant resolvedAt;
+
+    @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdAt ASC")
+    private List<TicketMessage> messages = new ArrayList<>();
+
+    @OneToOne(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
+    private SatisfactionRating rating;
+
+    public Ticket() {
+    }
+    public Ticket(String title, String description, TicketStatuses status, TicketPriorities priority, TicketCategory category, List<TicketStatusHistory> statusHistory, Account createdBy, Account assignedTo, Instant updatedAt, Instant resolvedAt, List<TicketMessage> messages, SatisfactionRating rating) {
+        this.title = title;
+        this.description = description;
+        this.status = status;
+        this.priority = priority;
+        this.category = category;
+        this.statusHistory = statusHistory;
+        this.createdBy = createdBy;
+        this.assignedTo = assignedTo;
+        this.updatedAt = updatedAt;
+        this.resolvedAt = resolvedAt;
+        this.messages = messages;
+        this.rating = rating;
+    }
+}
