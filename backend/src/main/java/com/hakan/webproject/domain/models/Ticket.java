@@ -18,6 +18,9 @@ import java.util.List;
 @Table(name = "Tickets")
 public class Ticket extends BaseModel {
 
+    @Column(nullable = false, unique = true, updatable = false)
+    private Integer number;
+
     @Column(nullable = false, length = 100)
     private String title;
 
@@ -62,7 +65,8 @@ public class Ticket extends BaseModel {
 
     public Ticket() {
     }
-    public Ticket(String title, String description, TicketStatuses status, TicketPriorities priority, TicketCategory category, List<TicketStatusHistory> statusHistory, Account createdBy, Account assignedTo, Instant updatedAt, Instant resolvedAt, List<TicketMessage> messages, SatisfactionRating rating) {
+    public Ticket(Integer number, String title, String description, TicketStatuses status, TicketPriorities priority, TicketCategory category, List<TicketStatusHistory> statusHistory, Account createdBy, Account assignedTo, Instant updatedAt, Instant resolvedAt, List<TicketMessage> messages, SatisfactionRating rating) {
+        this.number = number;
         this.title = title;
         this.description = description;
         this.status = status;
