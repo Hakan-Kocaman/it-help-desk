@@ -1,6 +1,7 @@
 package com.hakan.webproject.domain.models;
 
 import com.hakan.webproject.domain.basemodels.BaseModel;
+import com.hakan.webproject.domain.enums.TicketCategories;
 import com.hakan.webproject.domain.enums.TicketPriorities;
 import com.hakan.webproject.domain.enums.TicketStatuses;
 import jakarta.persistence.*;
@@ -36,6 +37,10 @@ public class Ticket extends BaseModel {
     @Column(nullable = false, length = 20)
     private TicketPriorities priority = TicketPriorities.Low;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 50)
+    private TicketCategories category = TicketCategories.Other;
+
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("createdAt ASC")
     private List<TicketStatusHistory> statusHistory = new ArrayList<>();
@@ -60,17 +65,21 @@ public class Ticket extends BaseModel {
     @OneToOne(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     private SatisfactionRating rating;
 
-    public Ticket(Integer number, String title, String description, Account createdBy) {
+    public Ticket(Integer number, String title, String description, TicketStatuses status, TicketPriorities priority, TicketCategories category, Account createdBy) {
         this.number = number;
         this.title = title;
         this.description = description;
+        this.category = category;
+        this.priority = priority;
+        this.status = status;
         this.createdBy = createdBy;
     }
-    public Ticket(Integer number, String title, String description, TicketStatuses status, TicketPriorities priority,List<TicketStatusHistory> statusHistory, Account createdBy, Account assignedTo, Instant updatedAt, Instant resolvedAt, List<TicketMessage> messages, SatisfactionRating rating) {
+    public Ticket(Integer number, String title, String description, TicketCategories category, TicketStatuses status, TicketPriorities priority,List<TicketStatusHistory> statusHistory, Account createdBy, Account assignedTo, Instant updatedAt, Instant resolvedAt, List<TicketMessage> messages, SatisfactionRating rating) {
         this.number = number;
         this.title = title;
         this.description = description;
         this.status = status;
+        this.category = category;
         this.priority = priority;
         this.statusHistory = statusHistory;
         this.createdBy = createdBy;
@@ -81,4 +90,7 @@ public class Ticket extends BaseModel {
         this.rating = rating;
     }
 
+    protected Ticket() {
+
+    }
 }

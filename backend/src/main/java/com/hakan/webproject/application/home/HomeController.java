@@ -16,25 +16,40 @@ import java.util.UUID;
 public class HomeController {
     private final HomeService _homeService;
 
-    // Shared
+    //------------------Customer Endpoints-------------------------
     @GetMapping
-    public ResponseEntity<Object> GetAllTickets(@AuthenticationPrincipal UUID accountId, @AuthenticationPrincipal Roles role){
-        var result = _homeService.GetAllTickets(accountId, role);
+    public ResponseEntity<Object> GetMyTickets(@AuthenticationPrincipal UUID accountId){
+        var result = _homeService.GetMyTickets(accountId);
         return ServiceResult.toResponseEntity(result);
     }
 
-    // Customer
+
     @PostMapping("/ticket")
     public ResponseEntity<Object> CreateTicket(@RequestBody TicketRequest ticketRequest, @AuthenticationPrincipal UUID accountId){
-        var result = _homeService.CreateTicket(ticketRequest, accountId);
+        var result = _homeService.CreateTicket(accountId, ticketRequest);
         return ServiceResult.toResponseEntity(result);
     }
+    //------------------Customer Endpoints-------------------------
 
-    // Admin
+    //------------------Admin Endpoints-------------------------
+    @GetMapping("/all")
+    public ResponseEntity<Object> GetAllTickets(){
+        var result = _homeService.GetAllTickets();
+        return ServiceResult.toResponseEntity(result);
+
+    }
+
     @GetMapping("/assigned")
-    public ResponseEntity<Object> GetAllTickets(@AuthenticationPrincipal UUID accountId){
+    public ResponseEntity<Object> GetAssignedTickets(@AuthenticationPrincipal UUID accountId){
         var result = _homeService.GetAssignedTickets(accountId);
         return ServiceResult.toResponseEntity(result);
 
     }
+    @GetMapping("/unassigned")
+    public ResponseEntity<Object> GetUnassignedTickets(){
+        var result = _homeService.GetUnassignedTickets();
+        return ServiceResult.toResponseEntity(result);
+
+    }
+    //------------------Admin Endpoints-------------------------
 }

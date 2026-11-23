@@ -8,5 +8,5 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface RefreshTokenRepo extends JpaRepository<RefreshToken, UUID> {
-    Optional<Object> findByToken(String token);
+    Optional<RefreshToken> findByToken(String token);
 }

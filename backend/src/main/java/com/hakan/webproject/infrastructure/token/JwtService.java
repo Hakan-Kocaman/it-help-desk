@@ -86,8 +86,11 @@ public class JwtService {
     @Transactional
     public void revokeRefreshToken(String token) {
         if (token == null || token.isBlank()) return;
-        refreshTokenRepo.findByToken(token)
-                .ifPresent(t -> t.setRevoked(true));
+        var refreshToken = refreshTokenRepo.findByToken(token).orElse(null);
+        if (refreshToken == null){
+            return;
+        }
+        refreshToken.setRevoked(true);
     }
 
     // ===================== Cookie =====================

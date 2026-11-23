@@ -15,30 +15,20 @@ public class TicketMessage extends BaseModel {
     @JoinColumn(name = "ticketId", nullable = false)
     private Ticket ticket;
 
-    // Ticket ilk açıldığında null
-    @Enumerated(EnumType.STRING)
-    @Column(length = 30)
-    private TicketStatuses oldStatus;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 30)
-    private TicketStatuses newStatus;
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "changedById", nullable = false)
-    private Account changedBy;
+    @JoinColumn(name = "senderbyId", nullable = false)
+    private Account sender;
 
     @Column(length = 500)
-    private String note;
+    private String content;
 
     public TicketMessage() {
     }
 
-    public TicketMessage(Ticket ticket, TicketStatuses oldStatus, TicketStatuses newStatus, Account changedBy, String note) {
+    public TicketMessage(Ticket ticket, Account sender, String content) {
         this.ticket = ticket;
-        this.oldStatus = oldStatus;
-        this.newStatus = newStatus;
-        this.changedBy = changedBy;
-        this.note = note;
+        this.sender = sender;
+        this.content = content;
     }
+
 }

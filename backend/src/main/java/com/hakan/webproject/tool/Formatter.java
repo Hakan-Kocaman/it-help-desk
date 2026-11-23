@@ -12,17 +12,20 @@ import javax.crypto.spec.SecretKeySpec;
 public final class Formatter {
 
     private static final String HMAC_ALGORITHM = "HmacSHA256";
-    private static final byte[] HASHING_KEY = loadHashingKey();
+    private static byte[] HASHING_KEY;
 
     private Formatter() {
     }
 
-    private static byte[] loadHashingKey() {
-        String secret = System.getenv("HASHING_SECRET");
-        if (secret == null) {
-            throw new IllegalStateException("HASHING_SECRET is not set");
+    static void setHashingKey(byte[] key) {
+        HASHING_KEY = key;
+    }
+
+    private static byte[] getHashingKey() {
+        if (HASHING_KEY == null) {
+            throw new IllegalStateException("Hashing key is not loaded");
         }
-        return secret.getBytes(StandardCharsets.UTF_8);
+        return HASHING_KEY;
     }
 
     public static String normalizeEmail(String email) {

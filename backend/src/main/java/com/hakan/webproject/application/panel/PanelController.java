@@ -10,13 +10,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequiredArgsConstructor
 public class PanelController {
 
-    private final ReportService reportService;
+    //private final ReportService reportService;
 
-    @GetMapping("/reports")
-    public String reports(Model model) {
-        model.addAttribute("statusCounts", reportService.getStatusCounts());
-        model.addAttribute("totalTickets", reportService.getTotalTickets());
-        model.addAttribute("averageRating", reportService.getAverageRating());
-        return "reports";
-    }
+//    @GetMapping("/reports")
+//    public String reports(Model model) {
+//        model.addAttribute("statusCounts", reportService.getStatusCounts());
+//        model.addAttribute("totalTickets", reportService.getTotalTickets());
+//        model.addAttribute("averageRating", reportService.getAverageRating());
+//        return "reports";
+//    }
 }
