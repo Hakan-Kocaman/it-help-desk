@@ -78,13 +78,12 @@ public class JwtConfig {
     // Form login'in kullanıcıyı email ile bulması için
     @Bean
     public UserDetailsService userDetailsService() {
-        return email -> {
-            Account a = authRepo.findByEmail(Formatter.normalizeEmail(email))
+        return username -> {
+            Account a = authRepo.findByUsername(username.trim())
                     .orElseThrow(() -> new UsernameNotFoundException("Not found"));
-            return User.withUsername(a.getEmail())
+            return User.withUsername(a.getUsername())
                     .password(a.getPasswordHash())
                     .roles(a.getRole().name())
-                    .disabled(!a.isActive())
                     .build();
         };
     }

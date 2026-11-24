@@ -26,8 +26,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Object> Login(@RequestBody LoginRequest loginRequest){
-        var result = _authService.Login(loginRequest);
+    public ResponseEntity<Object> Login(@RequestBody LoginRequest loginRequest, HttpServletResponse response){
+        var result = _authService.Login(loginRequest, response);
         return ServiceResult.toResponseEntity(result);
     }
     @PostMapping("/register")

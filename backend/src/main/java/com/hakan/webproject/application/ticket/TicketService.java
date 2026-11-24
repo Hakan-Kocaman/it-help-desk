@@ -2,11 +2,11 @@ package com.hakan.webproject.application.ticket;
 
 import com.hakan.webproject.domain.enums.Roles;
 import com.hakan.webproject.domain.enums.TicketStatuses;
+import com.hakan.webproject.domain.mapper.Mappers;
 import com.hakan.webproject.domain.models.SatisfactionRating;
 import com.hakan.webproject.domain.models.TicketMessage;
 import com.hakan.webproject.domain.models.TicketStatusHistory;
 import com.hakan.webproject.domain.transfer.*;
-import com.hakan.webproject.infrastructure.token.JwtService;
 import com.hakan.webproject.repository.*;
 import com.hakan.webproject.tool.ServiceResult;
 import jakarta.transaction.Transactional;
@@ -37,12 +37,12 @@ public class TicketService {
         if (ticket == null){
             return ServiceResult.fail("Ticket not found.",404);
         }
-        if (!(ticket.getCreatedBy().getId() == accountId || role == Roles.Admin)){
+        if (!(ticket.getCreatedBy().getId().equals(accountId) || role == Roles.Admin)){
             return ServiceResult.fail("Ticket not found.",404); // not giving existence info
         }
         var ticketMessages = _ticketMessageRepo.findByTicket(ticket);
 
-        var ticketTransfer = new TicketTransfer(MapTicketToViewTransfer(ticket), ticketMessages);
+        var ticketTransfer = new TicketTransfer(Mappers.MapTicketToViewTransfer(ticket), Mappers.MapMessageListToTransfer(ticketMessages));
         return ServiceResult.ok(ticketTransfer,200);
     }
 
@@ -51,7 +51,9 @@ public class TicketService {
         if (ticket == null){
             return ServiceResult.fail("Ticket not found.",404);
         }
-        if (!(ticket.getCreatedBy().getId() == accountId || ticket.getAssignedTo().getId() == accountId)){
+        var isReviewer = ticket.getAssignedTo() != null && ticket.getAssignedTo().getId().equals(accountId);
+        var isCreater = ticket.getCreatedBy().getId().equals(accountId);
+        if (!(isCreater || isReviewer)){
             return ServiceResult.fail("Ticket not found.",404); // not giving existence info
         }
         if (ticket.getStatus() == TicketStatuses.Closed){
@@ -90,10 +92,10 @@ public class TicketService {
         if (ticket == null){
             return ServiceResult.fail("Ticket not found.",404);
         }
-        if (!(ticket.getCreatedBy().getId() == accountId)){
+        if (!(ticket.getCreatedBy().getId().equals(accountId))){
             return ServiceResult.fail("Ticket not found.",404); // not giving existence info
         }
-        if (ticket.getStatus() != TicketStatuses.Open){
+        if (ticket.getStatus().equals(TicketStatuses.Open)){
             return ServiceResult.fail("Ticket not deletable",400);
         }
         _ticketRepo.delete(ticket);
@@ -107,10 +109,10 @@ public class TicketService {
         if (ticket == null){
             return ServiceResult.fail("Ticket not found.",404);
         }
-        if (!(ticket.getCreatedBy().getId() == accountId)){
+        if (!(ticket.getCreatedBy().getId().equals(accountId))){
             return ServiceResult.fail("Ticket not found.",404); // not giving existence info
         }
-        if (ticket.getStatus() != TicketStatuses.Closed){
+        if (ticket.getStatus().equals(TicketStatuses.Closed)){
             return ServiceResult.fail("Ticket not rateable",400);
         }
         _satisfactionRatingRepo.save(new SatisfactionRating(ticket, ratingRequest.getScore(), ratingRequest.getComment()));
@@ -124,11 +126,15 @@ public class TicketService {
         if (ticket == null){
             return ServiceResult.fail("Ticket not found.",404);
         }
+        if (ticket.getAssignedTo() != null){
+            return ServiceResult.fail("Ticket assigned to someone.",403);
+        }
         var admin = _authRepo.findById(accountId).orElse(null);
         if (admin == null){
             return ServiceResult.fail("Session invalid",401);
         }
         ticket.setAssignedTo(admin);
+        ticket.setStatus(TicketStatuses.InProgress);
         return ServiceResult.ok(null,200);
     }
     public ServiceResult<Void> ChangeStatus(Integer ticketNumber, UUID accountId, TicketStatuses ticketStatus){
@@ -136,8 +142,14 @@ public class TicketService {
         if (ticket == null){
             return ServiceResult.fail("Ticket not found.",404);
         }
-        if (!(ticket.getAssignedTo().getId() == accountId)){
+        if (ticket.getAssignedTo() == null){
+            return ServiceResult.fail("Ticket not found.",404);
+        }
+        if (!(ticket.getAssignedTo().getId().equals(accountId))){
             return ServiceResult.fail("Ticket not found.",404); // not giving existence info
+        }
+        if (ticketStatus.equals(TicketStatuses.Open)){
+            return ServiceResult.fail("Bad request",400);
         }
         var admin = _authRepo.findById(accountId).orElse(null);
         if (admin == null){
@@ -153,7 +165,10 @@ public class TicketService {
         if (ticket == null){
             return ServiceResult.fail("Ticket not found.",404);
         }
-        if (!(ticket.getAssignedTo().getId() == accountId)){
+        if (ticket.getAssignedTo() == null){
+            return ServiceResult.fail("Ticket not found.",404);
+        }
+        if (!(ticket.getAssignedTo().getId().equals(accountId))){
             return ServiceResult.fail("Ticket not found.",404); // not giving existence info
         }
         var statusHistory = _ticketStatusHistoryRepo.findAllByTicketOrderByCreatedAtAsc(ticket);

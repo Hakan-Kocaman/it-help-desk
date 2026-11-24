@@ -1,16 +1,18 @@
 package com.hakan.webproject.application.auth;
 
 import com.hakan.webproject.domain.enums.Roles;
+import com.hakan.webproject.domain.mapper.Mappers;
 import com.hakan.webproject.domain.models.Account;
 import com.hakan.webproject.domain.models.LoginAttempt;
 import com.hakan.webproject.domain.models.RefreshToken;
+import com.hakan.webproject.domain.transfer.AccountTransfer;
 import com.hakan.webproject.domain.transfer.LoginRequest;
 import com.hakan.webproject.domain.transfer.RegisterRequest;
 import com.hakan.webproject.infrastructure.token.JwtService;
 import com.hakan.webproject.repository.AuthRepo;
 import com.hakan.webproject.repository.LoginAttemptRepo;
 import com.hakan.webproject.repository.RefreshTokenRepo;
-import com.hakan.webproject.tool.Formatter;
+import com.hakan.webproject.tool.HashService;
 import com.hakan.webproject.tool.RegexPatterns;
 import com.hakan.webproject.tool.ServiceResult;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,7 +20,6 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.sql.Date;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
@@ -27,6 +28,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class AuthService {
+    private final HashService _hashService;
     private final AuthRepo _authRepo;
     private final JwtService _jwtService;
     private final RefreshTokenRepo _refreshTokenRepo;
@@ -53,15 +55,16 @@ public class AuthService {
     }
 
 
-    public ServiceResult<Account> GetAuth(UUID accountId){
-        var account = _authRepo.getById(accountId);
-        if (account == null){
-            return ServiceResult.fail("Account can not find.",404);
-        }
-        return ServiceResult.ok(account,200);
+    public ServiceResult<AccountTransfer> GetAuth(UUID accountId) {
+        Account account = _authRepo.findById(accountId).orElse(null);
+        if (account == null)
+            return ServiceResult.fail("Account not found.", 404);
+
+        return ServiceResult.ok(Mappers.MapAccountToTransfer(account), 200);
     }
 
-    public ServiceResult<Void> Register(RegisterRequest registerRequest){
+    public ServiceResult<String> Register(RegisterRequest registerRequest){
+        var normalizedUsername = registerRequest.getUsername().trim();
         if (!registerRequest.getUsername().matches(RegexPatterns.USERNAME)){
             return ServiceResult.fail("Username format is invalid.", 400);
         }
@@ -69,40 +72,34 @@ public class AuthService {
         if (!normalizedPassword.matches(RegexPatterns.PASSWORD)){
             return ServiceResult.fail("Password format is invalid.", 400);
         }
-        var normalizedEmail = Formatter.normalizeEmail(registerRequest.getEmail());
-        if (!normalizedEmail.matches(RegexPatterns.EMAIL)){
-            return ServiceResult.fail("Email format is invalid.", 400);
-        }
-        var emailExists = _authRepo.existsByEmail(normalizedEmail);
-        if (emailExists){
-            return ServiceResult.fail("Email exists.", 409);
+        var usernameHolding = _authRepo.existsByUsername(normalizedUsername);
+        if (usernameHolding){
+            return ServiceResult.fail("Username exists.", 409);
         }
         var newAccount = new Account(
                 registerRequest.getUsername(),
-                normalizedEmail,
-                normalizedPassword,
-                Roles.Customer,
-                true
+                _hashService.hash(normalizedPassword),
+                Roles.Customer
                 );
         _authRepo.save(newAccount);
-        return ServiceResult.ok(null,204);
+        return ServiceResult.ok("Account created",200);
     }
 
-    public ServiceResult<Void> Login(LoginRequest loginRequest){
+    public ServiceResult<Void> Login(LoginRequest loginRequest, HttpServletResponse response){
         var normalizedPassword = loginRequest.getPassword().trim();
         if (!normalizedPassword.matches(RegexPatterns.PASSWORD)){
             return ServiceResult.fail("Password format is invalid.", 400);
         }
-        var normalizedEmail = Formatter.normalizeEmail(loginRequest.getEmail());
-        if (!normalizedEmail.matches(RegexPatterns.EMAIL)){
-            return ServiceResult.fail("Email format is invalid.", 400);
+        var normalizedUsername = (loginRequest.getUsername()).trim();
+        if (!normalizedUsername.matches(RegexPatterns.USERNAME)){
+            return ServiceResult.fail("Username format is invalid.", 400);
         }
 
-        Account account = _authRepo.findByEmail(normalizedEmail).orElse(null);
-        assert account != null;
-        var passwordCorrect = Formatter.hash(normalizedPassword).equals(account.getPasswordHash());
+        Account account = _authRepo.findByUsername(normalizedUsername).orElse(null);
 
-        boolean tooManyIncorrectAttempt = isLockedOut(account.getId());
+        var passwordCorrect = account != null && _hashService.hash(normalizedPassword).equals(account.getPasswordHash());
+
+        boolean tooManyIncorrectAttempt = account!=null && isLockedOut(account.getId());
         if (tooManyIncorrectAttempt){
             return ServiceResult.fail("Too many incorrect attemps",429);
         }
@@ -114,8 +111,8 @@ public class AuthService {
 
         _loginAttemptRepo.save(new LoginAttempt(account, true));
         // give token
-        _jwtService.generateAccessToken(account);
-        return ServiceResult.ok(null,201);
+        _jwtService.issueTokens(account, response);
+        return ServiceResult.ok(null,200);
     }
     @Transactional
     public ServiceResult<Void> Logout(String refreshToken, HttpServletResponse response) {
@@ -129,18 +126,13 @@ public class AuthService {
         if (refreshToken == null || refreshToken.isBlank())
             return ServiceResult.fail("Refresh token is missing.", 401);
 
-        RefreshToken stored = (RefreshToken) _refreshTokenRepo.findByToken(refreshToken).orElse(null);
+        RefreshToken stored = _refreshTokenRepo.findByToken(refreshToken).orElse(null);
         if (stored == null || stored.isRevoked() || stored.isExpired()) {
             _jwtService.clearTokens(response);
             return ServiceResult.fail("Invalid refresh token.", 401);
         }
 
         Account account = stored.getAccount();
-        if (!account.isActive()) {
-            stored.setRevoked(true);
-            _jwtService.clearTokens(response);
-            return ServiceResult.fail("Account is disabled.", 403);
-        }
 
         stored.setRevoked(true);                  // rotation: eski token tek kullanımlık
         _jwtService.issueTokens(account, response);

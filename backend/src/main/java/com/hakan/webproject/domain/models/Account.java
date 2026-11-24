@@ -11,11 +11,8 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Account extends BaseModel {
-    @Column(nullable = false, length = 30)
-    private String username;
-
     @Column(nullable = false, unique = true, length = 50)
-    private String email;
+    private String username;
 
     @Column(nullable = false)
     private String passwordHash;
@@ -24,17 +21,11 @@ public class Account extends BaseModel {
     @Column(nullable = false, length = 20)
     private Roles role = Roles.Customer;
 
-    @Column(nullable = false)
-    private boolean isActive = true;
-
     public Account() {
     }
-
-    public Account(String username, String email, String passwordHash, Roles role, boolean isActive) {
+    public Account(String username, String passwordHash, Roles role) {
         this.username = username;
-        this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
-        this.isActive = isActive;
     }
 }

@@ -12,9 +12,9 @@ import java.util.List;
 @Setter
 public class TicketTransfer {
     private TicketViewTransfer ticketViewTransfer;
-    private List<TicketMessage> messages = new ArrayList<>();
+    private List<TicketMessageTransfer> messages = new ArrayList<>();
 
-    public TicketTransfer(TicketViewTransfer ticketViewTransfer, List<TicketMessage> messages) {
+    public TicketTransfer(TicketViewTransfer ticketViewTransfer, List<TicketMessageTransfer> messages) {
         this.ticketViewTransfer = ticketViewTransfer;
         this.messages = messages;
     }
