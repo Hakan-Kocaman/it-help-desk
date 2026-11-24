@@ -3,6 +3,7 @@ package com.hakan.webproject.application.home;
 import com.hakan.webproject.domain.enums.Roles;
 import com.hakan.webproject.domain.transfer.TicketRequest;
 import com.hakan.webproject.tool.ServiceResult;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -25,7 +26,7 @@ public class HomeController {
 
 
     @PostMapping("/ticket")
-    public ResponseEntity<Object> CreateTicket(@RequestBody TicketRequest ticketRequest, @AuthenticationPrincipal UUID accountId){
+    public ResponseEntity<Object> CreateTicket(@Valid @RequestBody TicketRequest ticketRequest, @AuthenticationPrincipal UUID accountId){
         var result = _homeService.CreateTicket(accountId, ticketRequest);
         return ServiceResult.toResponseEntity(result);
     }

@@ -5,6 +5,7 @@ import com.hakan.webproject.domain.transfer.RegisterRequest;
 import com.hakan.webproject.infrastructure.token.JwtService;
 import com.hakan.webproject.tool.ServiceResult;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,12 +27,12 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Object> Login(@RequestBody LoginRequest loginRequest, HttpServletResponse response){
+    public ResponseEntity<Object> Login(@RequestBody @Valid LoginRequest loginRequest, HttpServletResponse response){
         var result = _authService.Login(loginRequest, response);
         return ServiceResult.toResponseEntity(result);
     }
     @PostMapping("/register")
-    public ResponseEntity<Object> Register(@RequestBody RegisterRequest registerRequest){
+    public ResponseEntity<Object> Register(@RequestBody @Valid RegisterRequest registerRequest){
         var result = _authService.Register(registerRequest);
         return ServiceResult.toResponseEntity(result);
     }

@@ -19,9 +19,9 @@ public class TicketViewTransfer {
     private TicketPriorities priority = TicketPriorities.Low;
     private Instant createdAt;
     private Instant updatedAt;
-    private Instant resolvedAt;
+    private Instant closedAt;
 
-    public TicketViewTransfer(Integer number, String title, String description,TicketCategories category, TicketStatuses status, TicketPriorities priority, Instant createdAt, Instant updatedAt, Instant resolvedAt) {
+    public TicketViewTransfer(Integer number, String title, String description,TicketCategories category, TicketStatuses status, TicketPriorities priority, Instant createdAt, Instant updatedAt, Instant closedAt) {
         this.number = number;
         this.title = title;
         this.description = description;
@@ -30,6 +30,6 @@ public class TicketViewTransfer {
         this.priority = priority;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
-        this.resolvedAt = resolvedAt;
+        this.closedAt = closedAt;
     }
 }

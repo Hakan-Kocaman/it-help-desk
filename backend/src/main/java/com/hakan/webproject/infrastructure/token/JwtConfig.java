@@ -2,13 +2,11 @@ package com.hakan.webproject.infrastructure.token;
 
 import com.hakan.webproject.domain.models.Account;
 import com.hakan.webproject.repository.AuthRepo;
-import com.hakan.webproject.tool.Formatter;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;

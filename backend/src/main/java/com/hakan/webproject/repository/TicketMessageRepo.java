@@ -9,5 +9,5 @@ import java.util.UUID;
 
 public interface TicketMessageRepo extends JpaRepository<TicketMessage, UUID> {
 
-    List<TicketMessage> findByTicket(Ticket ticket);
+    List<TicketMessage> findByTicketOrderByCreatedAtDesc(Ticket ticket);
 }

@@ -17,4 +17,12 @@ public interface TicketRepo extends JpaRepository<Ticket, UUID> {
     List<Ticket> findByStatus(TicketStatuses ticketStatuses);
 
     Ticket getTicketByNumber(Integer number);
+
+    List<Ticket> findByCreatedByIdOrderByCreatedAtDesc(UUID accountId);
+
+    List<Ticket> findByAssignedToIdAndStatusNotOrderByCreatedAtDesc(UUID accountId,TicketStatuses status);
+
+    List<Ticket> findAllByOrderByCreatedAtDesc();
+
+    List<Ticket> findByStatusOrderByCreatedAtDesc(TicketStatuses ticketStatuses);
 }

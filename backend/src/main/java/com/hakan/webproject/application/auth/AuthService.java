@@ -65,7 +65,7 @@ public class AuthService {
 
     public ServiceResult<String> Register(RegisterRequest registerRequest){
         var normalizedUsername = registerRequest.getUsername().trim();
-        if (!registerRequest.getUsername().matches(RegexPatterns.USERNAME)){
+        if (!normalizedUsername.matches(RegexPatterns.USERNAME)){
             return ServiceResult.fail("Username format is invalid.", 400);
         }
         var normalizedPassword = registerRequest.getPassword().trim();
@@ -77,7 +77,7 @@ public class AuthService {
             return ServiceResult.fail("Username exists.", 409);
         }
         var newAccount = new Account(
-                registerRequest.getUsername(),
+                normalizedUsername,
                 _hashService.hash(normalizedPassword),
                 Roles.Customer
                 );
@@ -104,9 +104,12 @@ public class AuthService {
             return ServiceResult.fail("Too many incorrect attemps",429);
         }
 
-        if (account == null || !passwordCorrect){
+        if (account == null){
+            return ServiceResult.fail("Incorrect username or password",400);
+        }
+        if (!passwordCorrect){
             _loginAttemptRepo.save(new LoginAttempt(account, false));
-            return ServiceResult.fail("Incorrect email or password",400);
+            return ServiceResult.fail("Incorrect username or password",400);
         }
 
         _loginAttemptRepo.save(new LoginAttempt(account, true));

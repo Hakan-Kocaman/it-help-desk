@@ -1,6 +1,5 @@
 package com.hakan.webproject.application.home;
 
-import com.hakan.webproject.domain.enums.Roles;
 import com.hakan.webproject.domain.enums.TicketStatuses;
 import com.hakan.webproject.domain.models.Ticket;
 import com.hakan.webproject.domain.transfer.TicketRequest;
@@ -12,7 +11,6 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -28,7 +26,7 @@ public class HomeService {
 
     //------------------Customer Services-------------------------
     public ServiceResult<List<TicketViewTransfer>> GetMyTickets(UUID accountId){
-        var tickets = _ticketRepo.findByCreatedById(accountId);
+        var tickets = _ticketRepo.findByCreatedByIdOrderByCreatedAtDesc(accountId);
         return ServiceResult.ok(MapTicketListToTransfer(tickets),200);
     }
     public ServiceResult<Integer> CreateTicket(UUID accountId, TicketRequest ticketRequest){
@@ -60,20 +58,15 @@ public class HomeService {
     //------------------Admin Services-------------------------
 
     public ServiceResult<List<TicketViewTransfer>> GetAllTickets(){
-        var tickets = _ticketRepo.findAll();
+        var tickets = _ticketRepo.findAllByOrderByCreatedAtDesc();
         return ServiceResult.ok(MapTicketListToTransfer(tickets),200);
     }
     public ServiceResult<List<TicketViewTransfer>> GetAssignedTickets(UUID accountId){
-        var tickets = _ticketRepo.findByAssignedToId(accountId);
-        for (int i = 0; i < tickets.size() ; i++) {
-            if (tickets.get(i).getStatus()==TicketStatuses.Closed){
-                tickets.remove(tickets.get(i));
-            }
-        }
+        var tickets = _ticketRepo.findByAssignedToIdAndStatusNotOrderByCreatedAtDesc(accountId,TicketStatuses.Closed);
         return ServiceResult.ok(MapTicketListToTransfer(tickets),200);
     }
     public ServiceResult<List<TicketViewTransfer>> GetUnassignedTickets(){
-        var tickets = _ticketRepo.findByStatus((TicketStatuses.Open));
+        var tickets = _ticketRepo.findByStatusOrderByCreatedAtDesc((TicketStatuses.Open));
         return ServiceResult.ok(MapTicketListToTransfer(tickets),200);
     }
     //------------------Admin Services-------------------------
