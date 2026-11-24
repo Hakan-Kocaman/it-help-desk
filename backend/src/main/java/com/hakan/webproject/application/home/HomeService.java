@@ -4,6 +4,7 @@ import com.hakan.webproject.domain.enums.TicketStatuses;
 import com.hakan.webproject.domain.models.Ticket;
 import com.hakan.webproject.domain.transfer.TicketRequest;
 import com.hakan.webproject.domain.transfer.TicketViewTransfer;
+import com.hakan.webproject.infrastructure.notification.NotificationService;
 import com.hakan.webproject.repository.AuthRepo;
 import com.hakan.webproject.repository.TicketRepo;
 import com.hakan.webproject.tool.ServiceResult;
@@ -23,6 +24,7 @@ import static com.hakan.webproject.domain.mapper.Mappers.MapTicketListToTransfer
 public class HomeService {
     private final TicketRepo _ticketRepo;
     private final AuthRepo _authRepo;
+    private final NotificationService _notificationService;
 
     //------------------Customer Services-------------------------
     public ServiceResult<List<TicketViewTransfer>> GetMyTickets(UUID accountId){
@@ -44,6 +46,7 @@ public class HomeService {
                 ticketRequest.getCategory(),
                 account);
         _ticketRepo.save(ticket);
+        _notificationService.notify(ticket);
         return ServiceResult.ok(generatedTicketNumber,200);
     }
     private Integer generateTicketNumber() {

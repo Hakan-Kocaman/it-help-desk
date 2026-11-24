@@ -8,5 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface TicketStatusHistoryRepo extends JpaRepository<TicketStatusHistory, UUID> {
-    List<TicketStatusHistory> findAllByTicketOrderByCreatedAtAsc(Ticket ticket);
+    List<TicketStatusHistory> findAllByTicketOrderByCreatedAtDesc(Ticket ticket);
+
+    List<TicketStatusHistory> findTop10ByChangedByIdOrderByCreatedAtDesc(UUID accountId);
 }

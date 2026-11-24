@@ -6,6 +6,7 @@ import com.hakan.webproject.domain.models.SatisfactionRating;
 import com.hakan.webproject.domain.models.TicketMessage;
 import com.hakan.webproject.domain.models.TicketStatusHistory;
 import com.hakan.webproject.domain.transfer.*;
+import com.hakan.webproject.infrastructure.notification.NotificationService;
 import com.hakan.webproject.repository.*;
 import com.hakan.webproject.tool.ServiceResult;
 import jakarta.transaction.Transactional;
@@ -27,6 +28,7 @@ public class TicketService {
     private final TicketMessageRepo _ticketMessageRepo;
     private final TicketStatusHistoryRepo _ticketStatusHistoryRepo;
     private final SatisfactionRatingRepo _satisfactionRatingRepo;
+
 
 
 
@@ -174,7 +176,7 @@ public class TicketService {
         if (!(ticket.getAssignedTo().getId().equals(accountId))){
             return ServiceResult.fail("Ticket not found.",404); // not giving existence info
         }
-        var statusHistory = _ticketStatusHistoryRepo.findAllByTicketOrderByCreatedAtAsc(ticket);
+        var statusHistory = _ticketStatusHistoryRepo.findAllByTicketOrderByCreatedAtDesc(ticket);
         return ServiceResult.ok(MapTicketHistoryListToTransfer(statusHistory),200);
     }
     //------------------Admin Services-------------------------

@@ -47,7 +47,8 @@ public class JwtConfig {
                                 "/api/home/unassigned",
                                 "/api/ticket/*/history",
                                 "/api/ticket/*/assign",
-                                "/api/ticket/*/status").hasRole("Admin")
+                                "/api/ticket/*/status",
+                                "/api/activity").hasRole("Admin")
                         .requestMatchers(
                                 "/api/home",
                                 "/api/home/ticket").hasRole("Customer")
@@ -59,31 +60,6 @@ public class JwtConfig {
                 .addFilterBefore(new JwtMiddleware(jwtService),
                         UsernamePasswordAuthenticationFilter.class);
         return http.build();
-    }
-
-    // 2) Thymeleaf paneli
-    @Bean
-    @Order(2)
-    public SecurityFilterChain webChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(a -> a
-                        .requestMatchers("/panel/**").hasRole("Admin")
-                        .anyRequest().permitAll())
-                .formLogin(Customizer.withDefaults())
-                .logout(Customizer.withDefaults());
-        return http.build();
-    }
-
-    // Form login'in kullanıcıyı email ile bulması için
-    @Bean
-    public UserDetailsService userDetailsService() {
-        return username -> {
-            Account a = authRepo.findByUsername(username.trim())
-                    .orElseThrow(() -> new UsernameNotFoundException("Not found"));
-            return User.withUsername(a.getUsername())
-                    .password(a.getPasswordHash())
-                    .roles(a.getRole().name())
-                    .build();
-        };
     }
 
     private static void writeError(HttpServletResponse res, int status, String msg) throws IOException {
