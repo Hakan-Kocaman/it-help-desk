@@ -31,7 +31,7 @@ public class JwtConfig {
     @Bean
     @Order(1)
     public SecurityFilterChain apiChain(HttpSecurity http) throws Exception {
-        http.securityMatcher("/api/**")
+        http.securityMatcher("/api/**","/activity")
                 .csrf(csrf -> csrf.disable())                 // cookie'ler SameSite=Lax
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -48,7 +48,7 @@ public class JwtConfig {
                                 "/api/ticket/*/history",
                                 "/api/ticket/*/assign",
                                 "/api/ticket/*/status",
-                                "/api/activity").hasRole("Admin")
+                                "/activity").hasRole("Admin")
                         .requestMatchers(
                                 "/api/home",
                                 "/api/home/ticket").hasRole("Customer")

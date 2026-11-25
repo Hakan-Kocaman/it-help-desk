@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/api/activity")
+@RequestMapping("/activity")
 public class ActivityController {
     private final ActivityService _activityService;
     @GetMapping
