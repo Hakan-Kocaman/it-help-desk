@@ -12,11 +12,15 @@ import java.time.Instant;
 @Getter
 @Setter
 public class TicketHistoryTransfer {
+    private Integer ticketNumber;
+    private String changedBy;
     private TicketStatuses oldStatus;
     private TicketStatuses newStatus;
     private Instant createdAt;
 
-    public TicketHistoryTransfer(TicketStatuses oldStatus, TicketStatuses newStatus, Instant createdAt) {
+    public TicketHistoryTransfer(Integer ticketNumber, String changedBy, TicketStatuses oldStatus, TicketStatuses newStatus, Instant createdAt) {
+        this.ticketNumber = ticketNumber;
+        this.changedBy = changedBy;
         this.oldStatus = oldStatus;
         this.newStatus = newStatus;
         this.createdAt = createdAt;

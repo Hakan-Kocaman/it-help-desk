@@ -2,23 +2,28 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
 const srcDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'src')
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  resolve: {
-    alias: {
-      '@': srcDir,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+
+  return {
+    plugins: [react(), tailwindcss()],
+    resolve: {alias: {'@': srcDir}},
+    server: {
+      port: 3000,
+      proxy: {
+        '/api': {
+          target: env.VITE_BACKEND_URL,
+          changeOrigin: true,
+        },
+        '/activity': {
+          target: env.VITE_BACKEND_URL,
+          changeOrigin: true,
+        },
+      },
     },
-  },
-  server: {
-    port: 5173,
-    proxy: {
-      // /api isteklerini Spring Boot'a (8080) yönlendirir
-      '/api': 'http://localhost:8080',
-    },
-  },
+  }
 })

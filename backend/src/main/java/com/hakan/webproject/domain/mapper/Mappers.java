@@ -22,6 +22,8 @@ public class Mappers {
         for (int i = 0; i < ticketStatusHistories.size(); i++) {
             var indexedTicketHistory = ticketStatusHistories.get(i);
             ticketHistoryTransfers.add(new TicketHistoryTransfer(
+                    indexedTicketHistory.getTicket().getNumber(),
+                    indexedTicketHistory.getChangedBy().getUsername(),
                     indexedTicketHistory.getOldStatus(),
                     indexedTicketHistory.getNewStatus(),
                     indexedTicketHistory.getCreatedAt()));

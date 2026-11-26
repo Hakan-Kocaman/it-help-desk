@@ -1,11 +1,12 @@
-import { BACKEND_URL } from "@/config";
 import { routes } from "@/lib/routes";
 
 let refreshPromise = null;
 
+const toAbsolute = (url) => (url.startsWith("/") ? url : "/" + url);
+
 async function refreshAccessToken() {
     if (!refreshPromise) {
-        refreshPromise = fetch(BACKEND_URL + "api/auth/refresh", {
+        refreshPromise = fetch("/api/auth/refresh", {
             method: "POST",
             credentials: "include",
         })
@@ -22,25 +23,26 @@ async function refreshAccessToken() {
     return refreshPromise;
 }
 
-export async function apiFetch(url, method, data) {
-    const isBodyMethod = method === "POST" || method === "PUT" || method === "DELETE";
+export async function apiFetch(url, method = "GET", data, options = {}) {
+    const fullUrl = toAbsolute(url);
+    const hasBody = data !== undefined && method !== "GET";
 
     const buildOptions = () => ({
         method,
         credentials: "include",
-        ...(isBodyMethod ? {
-            body: JSON.stringify(data),
-            headers: { "Content-Type": "application/json" },
+        ...(hasBody ? {
+            body: options.text ? String(data) : JSON.stringify(data),
+            headers: { "Content-Type": options.text ? "text/plain;charset=UTF-8" : "application/json" },
         } : {}),
     });
 
-    const res = await fetch(BACKEND_URL + url, buildOptions());
+    const res = await fetch(fullUrl, buildOptions());
 
     if (res.status === 401) {
         const refreshed = await refreshAccessToken();
 
         if (refreshed) {
-            return fetch(BACKEND_URL + url, buildOptions());
+            return fetch(fullUrl, buildOptions());
         }
 
         const path = window.location.pathname;

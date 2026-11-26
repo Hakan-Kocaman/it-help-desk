@@ -4,7 +4,6 @@ import { routes } from "@/lib/routes";
 import Loading from "@/components/Loading";
 import Navbar from "@/components/Navbar";
 
-// Next.js proxy.js (middleware) yerine: oturum yoksa login'e yönlendirir.
 export function ProtectedRoute() {
     const { account, loading } = useAccount();
 
@@ -21,7 +20,6 @@ export function ProtectedRoute() {
     );
 }
 
-// Oturum varken login/register sayfalarına girilirse home'a yönlendirir.
 export function GuestRoute() {
     const { account, loading } = useAccount();
 

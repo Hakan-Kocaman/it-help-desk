@@ -1,21 +1,32 @@
-import { useEffect, useState } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import AccountProvider from "@/context/AccountContext";
+import { GuestRoute, ProtectedRoute } from "@/components/RouteGuards";
+import { routes } from "@/lib/routes";
+import LoginPage from "@/app/(auth)/login/page";
+import RegisterPage from "@/app/(auth)/register/page";
+import HomePage from "@/app/home/page";
+import TicketPage from "@/app/ticket/[ticketNumber]/page";
 
 function App() {
-  const [message, setMessage] = useState('Yükleniyor...')
+    return (
+        <BrowserRouter>
+            <AccountProvider>
+                <Routes>
+                    <Route element={<GuestRoute />}>
+                        <Route path={routes.login} element={<LoginPage />} />
+                        <Route path={routes.register} element={<RegisterPage />} />
+                    </Route>
 
-  useEffect(() => {
-    fetch('/api/hello')
-      .then((res) => res.json())
-      .then((data) => setMessage(data.message))
-      .catch(() => setMessage('Backend’e ulaşılamadı. Spring Boot çalışıyor mu?'))
-  }, [])
+                    <Route element={<ProtectedRoute />}>
+                        <Route path={routes.home} element={<HomePage />} />
+                        <Route path="/ticket/:ticketNumber" element={<TicketPage />} />
+                    </Route>
 
-  return (
-    <main style={{ padding: '2rem', textAlign: 'center' }}>
-      <h1>React + Spring Boot</h1>
-      <p>{message}</p>
-    </main>
-  )
+                    <Route path="*" element={<Navigate to={routes.home} replace />} />
+                </Routes>
+            </AccountProvider>
+        </BrowserRouter>
+    );
 }
 
-export default App
+export default App;

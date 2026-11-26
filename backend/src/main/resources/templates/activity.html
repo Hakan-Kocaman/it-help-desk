@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aktivite | IT Help Desk</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>:root { color-scheme: dark; }</style>
+</head>
+<body class="min-h-screen bg-gray-950 text-gray-200" style="font-family: system-ui, 'Segoe UI', Roboto, sans-serif;">
+
+<header class="sticky top-0 h-16 border-b border-gray-800 bg-gray-950">
+    <div class="mx-auto flex h-full max-w-6xl items-center justify-between px-4">
+        <a href="/" class="text-xl font-bold text-gray-100">IT Help Desk</a>
+        <span class="text-lg font-semibold uppercase tracking-wider text-white">Aktivite</span>
+        <a href="/" class="rounded-md px-3 py-1.5 text-sm text-gray-300 hover:bg-gray-900 hover:text-white">Uygulamaya dön</a>
+    </div>
+</header>
+
+<main class="mx-auto max-w-6xl space-y-6 px-4 py-6">
+
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div class="rounded-2xl border border-gray-800 p-6">
+            <p class="text-sm text-gray-500">Toplam Talep</p>
+            <p class="mt-2 text-3xl font-bold text-gray-100" th:text="${activity.totalTickets}">0</p>
+        </div>
+
+        <div class="rounded-2xl border border-gray-800 p-6">
+            <p class="text-sm text-gray-500">Ortalama Memnuniyet</p>
+            <p class="mt-2 text-3xl font-bold text-gray-100">
+                <span th:if="${activity.averageRating != null}"
+                      th:text="${#numbers.formatDecimal(activity.averageRating, 1, 1)}">0.0</span>
+                <span th:if="${activity.averageRating == null}">-</span>
+                <span class="text-base font-normal text-gray-500">/ 5</span>
+            </p>
+        </div>
+    </div>
+
+    <section class="overflow-hidden rounded-2xl border border-gray-800">
+        <h2 class="border-b border-gray-800 px-6 py-4 text-lg font-semibold text-gray-100">Son 10 Durum Değişikliği</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="text-gray-500">
+                <tr>
+                    <th class="px-6 py-3 font-medium">Talep</th>
+                    <th class="px-6 py-3 font-medium">Değiştiren</th>
+                    <th class="px-6 py-3 font-medium">Eski Durum</th>
+                    <th class="px-6 py-3 font-medium">Yeni Durum</th>
+                    <th class="px-6 py-3 font-medium">Tarih</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${activity.lastStatusChanges}" class="border-t border-gray-800 text-gray-300">
+                    <td class="px-6 py-3">
+                        <a th:href="@{'/ticket/' + ${c.ticketNumber}}" class="text-blue-400 hover:underline"
+                           th:text="'#' + ${c.ticketNumber}">#12345678</a>
+                    </td>
+                    <td class="px-6 py-3" th:text="${c.changedBy}">admin</td>
+                    <td class="px-6 py-3" th:text="${c.oldStatus != null ? c.oldStatus : '-'}">Open</td>
+                    <td class="px-6 py-3 font-medium text-gray-100" th:text="${c.newStatus}">Closed</td>
+                    <td class="px-6 py-3 text-gray-500" th:text="${#temporals.format(c.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2026 12:00</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(activity.lastStatusChanges)}">
+                    <td colspan="5" class="px-6 py-8 text-center text-gray-500">Henüz durum değişikliği yok.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+</body>
+</html>

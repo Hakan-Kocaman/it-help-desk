@@ -136,6 +136,8 @@ public class TicketService {
             return ServiceResult.fail("Session invalid",401);
         }
         ticket.setAssignedTo(admin);
+        var ticketStatusRecord = new TicketStatusHistory(ticket, TicketStatuses.Open,TicketStatuses.InProgress, admin,"");
+        _ticketStatusHistoryRepo.save(ticketStatusRecord);
         ticket.setStatus(TicketStatuses.InProgress);
         return ServiceResult.ok(null,200);
     }

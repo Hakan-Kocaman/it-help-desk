@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/apiFetch";
 
 const AccountContext = createContext(null);
@@ -7,8 +7,7 @@ export default function AccountProvider({ children }) {
     const [account, setAccount] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    const reloadAccount = useCallback(async () => {
-        setLoading(true);
+    const loadAccount = async () => {
         try {
             const res = await apiFetch("api/auth", "GET");
             if (res.ok) {
@@ -23,14 +22,14 @@ export default function AccountProvider({ children }) {
         } finally {
             setLoading(false);
         }
-    }, []);
+    };
 
     useEffect(() => {
-        reloadAccount();
-    }, [reloadAccount]);
+        loadAccount();
+    }, []);
 
     return (
-        <AccountContext.Provider value={{ account, setAccount, loading, reloadAccount }}>
+        <AccountContext.Provider value={{ account, setAccount, loading, loadAccount }}>
             {children}
         </AccountContext.Provider>
     );

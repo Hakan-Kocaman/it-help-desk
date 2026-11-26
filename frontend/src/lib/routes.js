@@ -4,6 +4,4 @@ export const routes = {
     home: "/",
     activity: "/activity",
     ticket: (ticketNumber) => `/ticket/${ticketNumber}`,
-    profile: (username) => `/profile/${username}`,
-    profileEdit: "/profile/edit",
 };

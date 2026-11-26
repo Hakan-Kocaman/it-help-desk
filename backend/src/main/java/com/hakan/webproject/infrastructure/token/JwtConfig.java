@@ -27,12 +27,11 @@ public class JwtConfig {
     private final JwtService jwtService;
     private final AuthRepo authRepo;
 
-    // 1) JWT Cookie
     @Bean
     @Order(1)
     public SecurityFilterChain apiChain(HttpSecurity http) throws Exception {
         http.securityMatcher("/api/**","/activity")
-                .csrf(csrf -> csrf.disable())                 // cookie'ler SameSite=Lax
+                .csrf(csrf -> csrf.disable()) // cookie'ler SameSite=Lax
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a

@@ -14,10 +14,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+@Validated
 @RestController
 @RequestMapping("/api/ticket/{ticketNumber:\\d{8}}")
 @RequiredArgsConstructor
@@ -34,7 +36,7 @@ public class TicketController {
     }
 
     @PostMapping("/message")
-    public ResponseEntity<Object> PostMessage(@PathVariable Integer ticketNumber,@AuthenticationPrincipal UUID accountId, @NotBlank @Size(max = 500) @RequestBody String content){
+    public ResponseEntity<Object> PostMessage(@PathVariable Integer ticketNumber,@AuthenticationPrincipal UUID accountId, @Valid @NotBlank @Size(max = 500) @RequestBody String content){
         var result = _ticketService.Message(ticketNumber, accountId, content);
         return ServiceResult.toResponseEntity(result);
     }
