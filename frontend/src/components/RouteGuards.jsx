@@ -3,6 +3,7 @@ import { useAccount } from "@/context/AccountContext";
 import { routes } from "@/lib/routes";
 import Loading from "@/components/Loading";
 import Navbar from "@/components/Navbar";
+import DemoBanner from "@/components/DemoBanner";
 
 export function ProtectedRoute() {
     const { account, loading } = useAccount();
@@ -26,5 +27,10 @@ export function GuestRoute() {
     if (loading) return <Loading loading />;
     if (account) return <Navigate to={routes.home} replace />;
 
-    return <Outlet />;
+    return (
+        <>
+            <DemoBanner />
+            <Outlet />
+        </>
+    );
 }

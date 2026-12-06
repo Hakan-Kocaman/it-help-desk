@@ -13,11 +13,16 @@ export default function RegisterPage() {
     const [info, setInfo] = useState("");
     const [loading, setLoading] = useState(false);
     const [form, setForm] = useState({ username: "", password: "" });
+    const [accepted, setAccepted] = useState(false);
 
     const register = async (e) => {
         e.preventDefault();
         setError("");
         setInfo("");
+        if (!accepted) {
+            setError("Devam etmek için uyarıyı kabul edin.");
+            return;
+        }
         const validationError = validateRegister(form);
         if (validationError) {
             setError(validationError);
@@ -63,6 +68,24 @@ export default function RegisterPage() {
                     value={form.password}
                     onChange={(password) => setForm({ ...form, password })}
                 />
+
+                <label className="flex items-start gap-2 text-xs text-gray-400">
+                    <input
+                        type="checkbox"
+                        required
+                        checked={accepted}
+                        onChange={(e) => setAccepted(e.target.checked)}
+                        className="mt-0.5"
+                    />
+                    <span>
+                        Bunun gerçek bir hizmet değil, bir öğrenci projesi olduğunu; gerçek kişisel bilgi veya başka
+                        yerde kullandığım bir parolayı girmeyeceğimi ve verilerin bildirimsiz silinebileceğini
+                        kabul ediyorum.{" "}
+                        <Link to={routes.warning} target="_blank" className="text-blue-400 hover:underline">
+                            Uyarıyı oku
+                        </Link>
+                    </span>
+                </label>
 
                 <button
                     type="submit"

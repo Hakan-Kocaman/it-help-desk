@@ -6,12 +6,15 @@ import LoginPage from "@/app/(auth)/login/page";
 import RegisterPage from "@/app/(auth)/register/page";
 import HomePage from "@/app/home/page";
 import TicketPage from "@/app/ticket/[ticketNumber]/page";
+import WarningPage from "@/app/warning/page";
 
 function App() {
     return (
         <BrowserRouter>
             <AccountProvider>
                 <Routes>
+                    <Route path={routes.warning} element={<WarningPage />} />
+
                     <Route element={<GuestRoute />}>
                         <Route path={routes.login} element={<LoginPage />} />
                         <Route path={routes.register} element={<RegisterPage />} />

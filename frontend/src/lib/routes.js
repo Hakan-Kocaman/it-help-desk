@@ -3,5 +3,6 @@ export const routes = {
     register: "/register",
     home: "/",
     activity: "/activity",
+    warning: "/warning",
     ticket: (ticketNumber) => `/ticket/${ticketNumber}`,
 };
