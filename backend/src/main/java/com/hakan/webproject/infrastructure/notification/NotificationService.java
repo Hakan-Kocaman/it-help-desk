@@ -21,7 +21,6 @@ public class NotificationService {
     @Value("${slack.webhook.url}")
     private String webhookUrl;
 
-    @Async
     public void notify(Ticket ticket) {
         String text = """
                 %s *Yeni ticket #%s*
