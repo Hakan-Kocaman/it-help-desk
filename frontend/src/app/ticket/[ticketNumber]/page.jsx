@@ -85,7 +85,7 @@ export default function TicketPage() {
         }
         setLoading(true);
         try {
-            const res = await apiFetch(`api/ticket/${ticketNumber}/message`, "POST", messageContent.trim(), { text: true });
+            const res = await apiFetch(`api/ticket/${ticketNumber}/message`, "POST", { content: messageContent.trim() });
             if (res.ok) {
                 setMessageContent("");
                 stickToBottom.current = true;

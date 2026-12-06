@@ -2,14 +2,13 @@ package com.hakan.webproject.application.ticket;
 
 import com.hakan.webproject.domain.enums.Roles;
 import com.hakan.webproject.domain.enums.TicketStatuses;
+import com.hakan.webproject.domain.transfer.MessageRequest;
 import com.hakan.webproject.domain.transfer.RatingRequest;
 import com.hakan.webproject.domain.transfer.TicketRequest;
 import com.hakan.webproject.tool.ServiceResult;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -36,8 +35,8 @@ public class TicketController {
     }
 
     @PostMapping("/message")
-    public ResponseEntity<Object> PostMessage(@PathVariable Integer ticketNumber,@AuthenticationPrincipal UUID accountId, @Valid @NotBlank @Size(max = 500) @RequestBody String content){
-        var result = _ticketService.Message(ticketNumber, accountId, content);
+    public ResponseEntity<Object> PostMessage(@PathVariable Integer ticketNumber,@AuthenticationPrincipal UUID accountId, @Valid @RequestBody MessageRequest messageRequest){
+        var result = _ticketService.Message(ticketNumber, accountId, messageRequest.getContent());
         return ServiceResult.toResponseEntity(result);
     }
     //------------------Shared Endpoints-------------------------
