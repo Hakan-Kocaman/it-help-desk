@@ -1,7 +1,7 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "http://3.74.34.40:8080/api/:path*" },
-    { "source": "/activity", "destination": "http://3.74.34.40:8080/activity" },
+    { "source": "/api/:path*", "destination": "https://hakan-kocaman-web-project.duckdns.org/api/:path*" },
+    { "source": "/activity", "destination": "https://hakan-kocaman-web-project.duckdns.org/activity" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

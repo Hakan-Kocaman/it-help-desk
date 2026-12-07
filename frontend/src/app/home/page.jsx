@@ -26,8 +26,8 @@ const priorityColors = {
 };
 
 const adminTabs = {
-    assigned: { label: "Bana Atananlar", url: "api/home/assigned", empty: "Henüz atanmış talebiniz yok, atanmamış taleplere gözatın." },
-    unassigned: { label: "Atanmamış", url: "api/home/unassigned", empty: "Açık talep yok." },
+    assigned: { label: "Bana Atananlar", url: "api/home/assigned", empty: "Henüz atanmış talebiniz yok, açık taleplere gözatın." },
+    unassigned: { label: "Açık", url: "api/home/unassigned", empty: "Açık talep yok." },
     all: { label: "Tümü", url: "api/home/all", empty: "Talep bulunmuyor." },
 };
 
