@@ -224,11 +224,7 @@ React ile Spring Boot arasındaki tüm iletişim aşağıdaki JSON uç noktalar�
 | GET | `/api/ticket/{no}/history` | Atanan Admin |
 | GET | `/activity` (Thymeleaf HTML) | Admin |
 
-Tüm yanıtlar aynı biçimdedir:
 
-```json
-{ "success": true, "data": { ... }, "message": "..." }
-```
 
 ## 9. Harici Web Servis: Slack Webhook
 
