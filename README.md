@@ -233,7 +233,6 @@ Proje dokümanında bu konu için önerilen **Slack Incoming Webhook API** kulla
 - Customer yeni talep oluşturduğunda `HomeService`, `NotificationService.notify()` metodunu çağırır.
 - Servis, Spring'in `RestClient`'ı ile Slack webhook adresine JSON (Block Kit) mesajı **POST** eder.
 - Mesajda talep numarası, başlık, kategori ve öncelik yer alır; `Urgent` talepler 🚨, `High` talepler ⚠️ ile vurgulanır.
-- Metot `@Async` olduğundan kullanıcı Slack'in yanıtını beklemez. Slack'e ulaşılamazsa hata loglanır, talep oluşturma etkilenmez.
 - Webhook adresi kodda değil, `SLACK_WEBHOOK_URL` ortam değişkenindedir.
 
 ## 10. Güvenlik
@@ -355,7 +354,7 @@ Proje private GitHub deposunda geliştirilmiştir. Commit geçmişi, geliştirme
 
 | Tarih | Aşama |
 |---|---|
-| 18 Kasım | Depo oluşturuldu |
+| 18 Kasım | Repo oluşturuldu |
 | 20 Kasım | Domain modelleri, veritabanı katmanı, controller iskeletleri |
 | 21 Kasım | JWT kimlik doğrulama ve token rotation; talep listeleme/oluşturma API'leri |
 | 23–24 Kasım | Talep yönetimi iş akışları, kullanıcı adıyla giriş, istek doğrulama |
