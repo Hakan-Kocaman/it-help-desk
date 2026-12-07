@@ -1,13 +1,11 @@
 package com.hakan.webproject.application.ticket;
 
-import com.hakan.webproject.domain.enums.Roles;
 import com.hakan.webproject.domain.enums.TicketStatuses;
 import com.hakan.webproject.domain.transfer.MessageRequest;
-import com.hakan.webproject.domain.transfer.RatingRequest;
+import com.hakan.webproject.domain.transfer.RatingTransfer;
 import com.hakan.webproject.domain.transfer.TicketRequest;
 import com.hakan.webproject.tool.ServiceResult;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -54,8 +52,13 @@ public class TicketController {
         return ServiceResult.toResponseEntity(result);
     }
     @PostMapping("/rate")
-    public ResponseEntity<Object> RateTicket(@PathVariable Integer ticketNumber, @AuthenticationPrincipal UUID accountId, @Valid @RequestBody RatingRequest ratingRequest){
-        var result = _ticketService.RateTicket(ticketNumber,accountId,ratingRequest);
+    public ResponseEntity<Object> RateTicket(@PathVariable Integer ticketNumber, @AuthenticationPrincipal UUID accountId, @Valid @RequestBody RatingTransfer ratingTransfer){
+        var result = _ticketService.RateTicket(ticketNumber,accountId, ratingTransfer);
+        return ServiceResult.toResponseEntity(result);
+    }
+    @GetMapping("/rating")
+    public ResponseEntity<Object> GetRating(@PathVariable Integer ticketNumber, @AuthenticationPrincipal UUID accountId){
+        var result = _ticketService.GetRating(ticketNumber,accountId);
         return ServiceResult.toResponseEntity(result);
     }
     //------------------Customer Endpoints-------------------------

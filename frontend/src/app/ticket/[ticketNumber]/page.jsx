@@ -37,6 +37,7 @@ export default function TicketPage() {
     const stickToBottom = useRef(true);
     const [rating, setRating] = useState({ score: 0, comment: "" });
     const [rated, setRated] = useState(false);
+    const [myRating, setMyRating] = useState(null);
     const [newStatus, setNewStatus] = useState("");
 
     const refreshTicket = async () => {
@@ -151,6 +152,20 @@ export default function TicketPage() {
         }
     };
 
+    const fetchRating = async () => {
+        try {
+            const res = await apiFetch(`api/ticket/${ticketNumber}/rating`, "GET");
+            if (res.ok) {
+                setMyRating(await res.json());
+                setRated(true);
+            } else {
+                setMyRating(null);
+            }
+        } catch {
+            setMyRating(null);
+        }
+    };
+
     const rateTicket = async () => {
         setError("");
         setInfo("");
@@ -164,10 +179,12 @@ export default function TicketPage() {
             const res = await apiFetch(`api/ticket/${ticketNumber}/rate`, "POST", rating);
             if (res.ok) {
                 setRated(true);
+                setMyRating({ score: rating.score, comment: rating.comment });
                 setInfo("Değerlendirmeniz için teşekkürler.");
             } else if (res.status === 409) {
                 setRated(true);
                 setInfo("Bu talebi daha önce değerlendirdiniz.");
+                fetchRating();
             } else if (res.status === 400) {
                 setError("Talep değerlendirilemez. Sadece kapatılmış talepler değerlendirilebilir.");
             } else {
@@ -251,6 +268,10 @@ export default function TicketPage() {
         fetchTicket();
         if (isAdmin) fetchHistory();
     }, [ticketNumber, isAdmin]);
+
+    useEffect(() => {
+        if (!isAdmin && ticket?.status === "Closed") fetchRating();
+    }, [ticketNumber, isAdmin, ticket?.status]);
 
     useEffect(() => {
         const interval = setInterval(refreshTicket, POLLING_INTERVAL_MS);
@@ -389,6 +410,27 @@ export default function TicketPage() {
                                 Gönder
                             </button>
                         </form>
+                    )}
+
+                    {!isAdmin && isClosed && myRating && (
+                        <section className="rounded-2xl border border-gray-800 p-6">
+                            <h2 className="text-lg font-semibold text-gray-100">Değerlendirmeniz</h2>
+                            <div className="mt-4 flex gap-2">
+                                {[1, 2, 3, 4, 5].map((score) => (
+                                    <span
+                                        key={score}
+                                        className={`flex h-10 w-10 items-center justify-center rounded-md text-sm font-medium text-white ${
+                                            myRating.score === score ? "bg-blue-600" : "bg-gray-800 text-gray-500"
+                                        }`}
+                                    >
+                                        {score}
+                                    </span>
+                                ))}
+                            </div>
+                            {myRating.comment && (
+                                <p className="mt-4 whitespace-pre-wrap break-words text-gray-300">{myRating.comment}</p>
+                            )}
+                        </section>
                     )}
 
                     <section className="flex h-[44rem] flex-col rounded-2xl border border-gray-800">

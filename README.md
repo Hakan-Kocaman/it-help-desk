@@ -40,7 +40,7 @@ Sistemin temel işlevleri:
 - Destek personeli (Admin) atanmamış talepleri görür, üstlenir ve durumunu günceller.
 - Talep üzerinde kullanıcı ile personel arasında mesajlaşma yapılır.
 - Her durum değişikliği geçmiş olarak kaydedilir.
-- Kapanan talep için kullanıcı 1–5 arası **memnuniyet puanı** ve yorum bırakır.
+- Kapanan talep için kullanıcı 1–5 arası **memnuniyet puanı** ve yorum bırakır; verdiği puanı ve yorumu daha sonra talep sayfasında görebilir.
 - Yeni açılan talepler **Slack Webhook API** ile destek ekibinin Slack kanalına anında bildirilir.
 - Personel, kendi performans özetini (üstlendiği talep sayısı, ortalama puanı, son işlemleri) sunucu tarafında oluşturulan bir sayfada görür.
 
@@ -220,6 +220,7 @@ React ile Spring Boot arasındaki tüm iletişim aşağıdaki JSON uç noktalar�
 | POST | `/api/ticket/{no}/message` | Talep sahibi veya atanan Admin |
 | PUT / DELETE | `/api/ticket/{no}` | Talep sahibi (yalnızca `Open`) |
 | POST | `/api/ticket/{no}/rate` | Talep sahibi (yalnızca `Closed`) |
+| GET | `/api/ticket/{no}/rating` | Talep sahibi: kendi verdiği puan ve yorum  |
 | PATCH | `/api/ticket/{no}/assign`, `/api/ticket/{no}/status` | Admin |
 | GET | `/api/ticket/{no}/history` | Atanan Admin |
 | GET | `/activity` (Thymeleaf HTML) | Admin |

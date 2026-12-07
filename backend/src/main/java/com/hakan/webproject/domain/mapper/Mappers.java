@@ -1,13 +1,7 @@
 package com.hakan.webproject.domain.mapper;
 
-import com.hakan.webproject.domain.models.Account;
-import com.hakan.webproject.domain.models.Ticket;
-import com.hakan.webproject.domain.models.TicketMessage;
-import com.hakan.webproject.domain.models.TicketStatusHistory;
-import com.hakan.webproject.domain.transfer.AccountTransfer;
-import com.hakan.webproject.domain.transfer.TicketHistoryTransfer;
-import com.hakan.webproject.domain.transfer.TicketMessageTransfer;
-import com.hakan.webproject.domain.transfer.TicketViewTransfer;
+import com.hakan.webproject.domain.models.*;
+import com.hakan.webproject.domain.transfer.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,5 +67,9 @@ public class Mappers {
                     indexedTicket.getCreatedAt()));
         }
         return messageTransfers;
+    }
+
+    public static RatingTransfer MapRatingToTransfer(SatisfactionRating satisfactionRating){
+        return new RatingTransfer(satisfactionRating.getScore(),satisfactionRating.getComment());
     }
 }

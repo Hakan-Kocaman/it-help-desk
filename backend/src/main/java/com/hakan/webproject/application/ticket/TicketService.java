@@ -6,7 +6,6 @@ import com.hakan.webproject.domain.models.SatisfactionRating;
 import com.hakan.webproject.domain.models.TicketMessage;
 import com.hakan.webproject.domain.models.TicketStatusHistory;
 import com.hakan.webproject.domain.transfer.*;
-import com.hakan.webproject.infrastructure.notification.NotificationService;
 import com.hakan.webproject.repository.*;
 import com.hakan.webproject.tool.ServiceResult;
 import jakarta.transaction.Transactional;
@@ -17,6 +16,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import static com.hakan.webproject.domain.mapper.Mappers.MapRatingToTransfer;
 import static com.hakan.webproject.domain.mapper.Mappers.MapTicketHistoryListToTransfer;
 
 @Transactional
@@ -102,7 +102,7 @@ public class TicketService {
         _ticketRepo.delete(ticket);
         return ServiceResult.ok(null, 200);
     }
-    public ServiceResult<Void> RateTicket(Integer ticketNumber, UUID accountId, RatingRequest ratingRequest){
+    public ServiceResult<Void> RateTicket(Integer ticketNumber, UUID accountId, RatingTransfer ratingTransfer){
         var ticket = _ticketRepo.getTicketByNumber(ticketNumber);
         if (ticket == null){
             return ServiceResult.fail("Ticket not found.",404);
@@ -117,8 +117,22 @@ public class TicketService {
         if (ratingExists){
             return ServiceResult.fail("Ticket has been rated before.",409);
         }
-        _satisfactionRatingRepo.save(new SatisfactionRating(ticket, ratingRequest.getScore(), ratingRequest.getComment()));
+        _satisfactionRatingRepo.save(new SatisfactionRating(ticket, ratingTransfer.getScore(), ratingTransfer.getComment()));
         return ServiceResult.ok(null, 200);
+    }
+    public ServiceResult<RatingTransfer> GetRating(Integer ticketNumber, UUID accountId){
+        var ticket = _ticketRepo.getTicketByNumber(ticketNumber);
+        if (ticket == null){
+            return ServiceResult.fail("Ticket not found.",404);
+        }
+        if (!(ticket.getCreatedBy().getId().equals(accountId))){
+            return ServiceResult.fail("Ticket not found.",404); // not giving existence info
+        }
+        var rating = _satisfactionRatingRepo.findByTicket(ticket).orElse(null);
+        if (rating == null){
+            return ServiceResult.fail("Ticket not rated",404);
+        }
+        return ServiceResult.ok(MapRatingToTransfer(rating),200);
     }
     //------------------Customer Services-------------------------
 
