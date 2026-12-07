@@ -1,7 +1,7 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://hakan-kocaman-web-project.duckdns.org/api/:path*" },
-    { "source": "/activity", "destination": "https://hakan-kocaman-web-project.duckdns.org/activity" },
+    { "source": "/api/:path*", "destination": "https://api-hkocaman-help-desk.duckdns.org/api/:path*" },
+    { "source": "/activity", "destination": "https://api-hkocaman-help-desk.duckdns.org/activity" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
